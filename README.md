@@ -1,198 +1,115 @@
 # Ashen Trial
 
-Unity 클라이언트 개발자로서 3D 액션 전투 콘텐츠를 구조적으로 구현하고, 보스 AI, Telegraph, Upgrade, Feedback, Presentation까지 연결해 하나의 완결된 Boss Rush 플레이 루프로 마감한 포트폴리오 프로젝트입니다.
+Unity로 제작한 싱글 플레이 3D 보스 러시 액션 프로젝트입니다. 플레이어 전투와 보스별 패턴을 중심으로 업그레이드 선택, 결과 확인, 기록 저장까지 한 번의 플레이 흐름으로 연결했습니다.
 
-[GitHub](https://github.com/jglee22/Ashen-Trial)
+**핵심 구현 기술**
 
----
+- 스크립트 기반 전투 상태 머신과 애니메이션·공격 판정 동기화
+- 보스별 공격 패턴과 투사체 Object Pool
+- 업그레이드 미리보기와 실제 적용 로직 공유
+- 게임 진행 상태 관리와 전투 통계·최고 기록
+- 한국어·영어 Localization과 환경설정
 
-## 🎥 Gameplay Video
+[GitHub](https://github.com/jglee22/Ashen-Trial) · [전투 시스템 시연 영상(이전 버전)](https://youtu.be/GOsEh-dBHrQ)
 
 <img width="640" height="360" alt="AshenTrial_README_Showcase" src="https://github.com/user-attachments/assets/58c8cf5e-2dd4-473a-9f0b-9518e745e9b2" />
 
-[YouTube에서 전체 플레이 보기](https://youtu.be/GOsEh-dBHrQ)
+## 프로젝트 개요
 
----
-
-## 🎮 Project Overview
-
-| | |
+| 항목 | 내용 |
 |---|---|
-| 장르 | 3D Boss Rush Roguelite Action |
-| 엔진 | Unity 6000.4.2f1 / URP |
-| 플레이 | 한 번의 짧은 Run, 보스 3종 |
-| 씬 | `Assets/Scenes/Main.unity` |
-| 범위 | Single-player, Keyboard/Mouse 중심 |
+| 장르 | 3D 보스 러시 액션 |
+| 엔진 | Unity 6000.4.2f1, URP 17.4.0 |
+| 조작 | 키보드와 마우스 |
+| 주요 기술 | C#, Input System, uGUI, TextMeshPro, Localization, AudioMixer |
+| 빌드 씬 | `Title` → `Main` |
 
-핵심 Loop:
+타이틀에서 게임을 시작하면 세 보스와 순서대로 전투합니다. 첫 번째와 두 번째 보스 처치 후 업그레이드를 선택하며, 사망 또는 최종 보스 처치 시 결과를 확인하고 재시도하거나 타이틀로 돌아갈 수 있습니다.
 
 ```text
-Boss01 → Upgrade → Boss02 → Upgrade → Boss03 → RunComplete
+타이틀 → 보스 1 → 업그레이드 → 보스 2 → 업그레이드 → 보스 3 → 클리어
+                     전투 중 사망 → 게임 오버 → 재시도 / 타이틀
 ```
 
-사망 시 GameOver, 클리어 또는 실패 후 Retry는 활성 씬 재로드입니다.
+## 조작 방법
 
----
-
-## 🎯 Project Goal
-
-3D 액션 전투 콘텐츠를 직접 설계하고 구현해, 하나의 완결된 플레이 루프로 마감하는 것을 목표로 했습니다.
-
-플레이어 전투 규칙을 설계하고, 역할이 다른 보스 3종을 패턴·Telegraph·Phase로 구성한 뒤, Upgrade·환경 상호작용·전투 Feedback·Presentation을 같은 루프에 연결해 끝까지 닫는 Unity Client / Gameplay 작업입니다.
-
----
-
-## 🕹 Controls
-
-Input System Action 기준입니다.
-
-| Input | Action |
+| 입력 | 동작 |
 |---|---|
-| WASD | Move |
-| Left Mouse | Attack (3-hit Combo) |
-| Right Mouse | HeavyAttack |
-| Space | Dodge |
+| WASD | 이동 |
+| 마우스 왼쪽 | 일반 공격 및 3연타 콤보 |
+| 마우스 오른쪽 | 강공격 |
+| Space | 회피 |
+| Esc | 전투 중 일시정지 / 재개 |
 
----
+## 핵심 구현
 
-## ⚔️ Core Combat
+### 플레이어 전투와 애니메이션 동기화
 
-이동과 Dodge는 `CharacterController` 한 경로로 처리합니다. 공격은 Idle에서만 시작하고, Dodge도 Idle에서만 가능합니다.
+- `PlayerCombat`은 공격을 `Idle → Windup → Active → Recovery` 상태로 관리합니다. Recovery의 콤보 입력 구간에서 다음 공격을 예약하고, 강공격은 별도 준비·판정·회복 시간과 판정 크기를 사용합니다. 일반 공격은 Straight → Hook → Uppercut의 3연타이며 FINISHER 효과는 3타에 적용됩니다.
+- 판정 누락을 줄이기 위해 Active 시작 시 `OverlapBox`로 이미 겹친 대상을 확인하고, 이동 중 `BoxCastAll`과 Trigger를 사용합니다. 공격 한 번에 같은 `Health`를 중복 타격하지 않도록 대상 집합을 관리합니다.
+- `PlayerAnimationDriver`는 게임플레이의 Windup·Active·Recovery 구간과 애니메이션의 타격·회복 지점을 대응시켜 구간별 재생 속도를 조정합니다. 공격 속도 업그레이드와 Hit Stop이 있어도 게임플레이 판정에 맞춰 애니메이션을 재생하도록 구성했습니다.
+- 이동과 회피는 `CharacterController`를 사용하고, 회피 중 무적 시간을 적용합니다. 이동 방향은 Blend Tree에 전달합니다. 별도 `IKTest` 씬에서는 Animation Rigging의 `TwoBoneIKConstraint` 가중치를 전환하는 실험을 구성했습니다.
 
-**3-hit Combo**는 Straight → Hook → Uppercut으로 구성되며, Recovery 구간의 Combo Window에서 다음 공격을 입력할 수 있습니다. Active 구간에서만 Hitbox가 활성화됩니다.
+### 보스와 환경 상호작용
 
-**Heavy Attack**은 콤보를 끊고 별도 Windup·Hitbox 크기·Recovery를 씁니다. POWER, DESPERATION은 Heavy에도 적용되고, FINISHER는 3타에만 적용됩니다.
-
-**Dodge** 동안은 i-frame입니다. 피격 후에도 짧은 Hit invincibility가 있습니다. Hit 애니메이션은 재생되지만 입력을 잠그지 않습니다. 사망 시 이동·공격·Dodge를 끊습니다.
-
----
-
-## 👹 Boss Design
-
-세 보스는 같은 색만 바꾼 복제가 아닙니다. 각각 Config ScriptableObject와 Controller를 갖고, HP 50%에서 Phase 2로 넘어갑니다. 진행 중인 패턴은 시작 시점의 Phase 값을 유지합니다.
-
-### Boss01 — 근접
-
-Melee Combo, Charge, Circle AoE. Charge는 경로를 잠근 뒤 돌진하고, Destructible Pillar에 막히면 기둥이 파괴됩니다.
-
-### Boss02 — 원거리
-
-거리 유지 후 Straight / Fan 투사체와 Ground AoE. 투사체는 Object Pool을 사용하고, Phase 2에서 Fan 수와 직사 속도가 늘어납니다.
-
-### Boss03 — 기동
-
-DashStrike, Radial Barrage, Sequential Ground Burst. DashStrike만 기둥을 부숩니다. Phase 2에서 Dash 속도, Radial 수, Burst 횟수가 늘어납니다.
-
----
-
-## 🔄 Game Flow
-
-`GameFlowController`가 현재 보스, 결과 패널, Upgrade, 기둥 리셋을 한 흐름으로 관리합니다.
-
-```text
-Combat
-  → Boss 사망 (0.7s)
-      → Upgrade 선택 (Boss01 / Boss02)
-          → 이전 보스 OFF, Pillar Reset, 다음 보스 ON
-      → RunComplete (Boss03)
-  → Player 사망 (0.5s) → GameOver
-Retry → Scene Reload
-```
-
-보스 전환 시 `Health.Died` 구독을 끊고 활성화한 뒤에 다시 붙입니다. 보스 처치 후 결과/Upgrade 구간에서는 플레이어 조작을 잠시 비활성화하고, Upgrade 선택이 끝나면 다시 활성화합니다.
-
----
-
-## 🧩 Upgrade System
-
-보스 1, 2 처치 후 풀 7종 중 아직 고르지 않은 항목에서 3장을 뽑습니다.
-
-| Upgrade | 효과 |
+| 보스 | 주요 패턴 |
 |---|---|
-| POWER | 공격력 +20% |
-| SWIFT | 이동 속도 +15% |
-| VITALITY | 최대 HP +25 |
-| FURY | 공격 속도 +20% |
-| QUICKSTEP | Dodge 쿨다운 -20% |
-| FINISHER | 콤보 3타 +50% |
-| DESPERATION | HP 50% 이하일 때 공격력 +30% |
+| Boss 01 — 근접 | 근접 콤보, 경로를 고정하는 돌진, 원형 범위 공격 |
+| Boss 02 — 원거리 | 거리 유지, 직선·부채꼴 투사체, 지면 범위 공격 |
+| Boss 03 — 기동 | 돌진 타격, 방사형 투사체, 순차 지면 폭발 |
 
-수치는 Config에 두고, 런타임 배율만 `PlayerUpgradeState`가 들고 있습니다. 에셋 HP를 직접 바꾸지 않습니다.
+보스별 Config와 Controller를 사용하며 체력이 50%에 도달하면 Phase 2로 전환합니다. 시작한 패턴은 당시의 Phase 값을 유지합니다. Boss 02와 Boss 03의 투사체는 Object Pool에서 재사용하고, 비활성화 및 사망 시 회수합니다.
 
----
+파괴 가능한 기둥은 Boss 01의 Charge와 Boss 03의 DashStrike에 반응합니다. 파괴 전후 오브젝트를 전환하고 파편에 힘을 가하며, 다음 보스 전투 전 원상 복구합니다. 카메라 흔들림, Hit Stop, 피해 숫자, 피격 플래시와 효과음으로 전투 결과를 전달합니다.
 
-## 🧱 Destructible Environment
+### 업그레이드 선택과 미리보기
 
-전 맵 파괴가 아니라, 보스 돌진과 묶인 기둥 3개입니다.
+<img src="Captures/upgrade.png" alt="업그레이드 선택 및 능력치 미리보기" width="640" />
 
-- Boss01 Charge, Boss03 DashStrike만 `TryBreak`
-- Intact / Fractured 전환, Chunk Rigidbody에 진행 방향 힘
-- Dust, Camera Shake, SFX
-- Upgrade 선택 후 다음 라운드에서 `ResetPillar`
+보스 1·2 처치 후 7종 중 아직 선택하지 않은 업그레이드 3개를 무작위로 제시합니다. `UpgradeDefinition`은 정적 효과를, `PlayerUpgradeState`는 현재 Run의 배율을 관리해 원본 Config를 변경하지 않습니다.
 
-플레이어 공격이나 Boss02 투사체로는 부서지지 않습니다.
+카드는 현재 수치와 선택 후 예상 수치를 표시합니다. 배율 미리보기와 실제 적용은 `PreviewMultiplier`를 공유하며, 체력 증가도 `Health`의 미리보기 메서드를 사용합니다. 체력 변화로 조건부 공격력에 영향이 있을 때 관련 수치도 표시합니다. 획득 목록과 카드 등장·호버·선택 피드백을 제공하고 선택 완료 후 다음 보스로 전환합니다.
 
----
+| 업그레이드 | 효과 |
+|---|---|
+| POWER | 공격력 증가 |
+| SWIFT | 이동 속도 증가 |
+| VITALITY | 최대 체력 증가 및 체력 회복 |
+| FURY | 공격 속도 증가 |
+| QUICKSTEP | 회피 쿨다운 감소 |
+| FINISHER | 콤보 3타 피해 증가 |
+| DESPERATION | 체력이 50% 이하일 때 공격력 증가 |
 
-## ✨ Combat Presentation
+### 게임 진행, 일시정지, 통계와 기록
 
-연출 컴포넌트는 기존 Damage, Telegraph, GameFlow 지연을 바꾸지 않습니다. Intro는 컷신·락·추가 대기 없이 전투 위에 한 번 재생합니다.
+<img src="Captures/run_complete_events.png" alt="도전 완료 및 전투 통계 화면" width="640" />
 
-- Player: 타격별 TrailRenderer Swipe, Hit Impact
-- Boss: Charge / Fan Cast / DashStrike 대표 VFX
-- 등장, Phase 전환, Death Presentation (Death는 Hitstop 이후 unscaled delay)
-- Camera Shake, Hitstop, Damage Number, Hit Flash
+| 일시정지 | 최고 기록 |
+|---|---|
+| <img src="Captures/pause.png" alt="일시정지 화면" width="480" /> | <img src="Captures/records_events.png" alt="최고 기록 화면" width="480" /> |
 
-피격 리액션 애니도 전투 상태를 잠그지 않습니다.
+결과와 기록 화면은 Unity 연동 도구로 전투 이벤트와 업그레이드 선택을 재현해 촬영한 예시입니다.
 
-라이팅은 URP에서 Directional + Fill + Torch와 Bloom / Vignette를, Player / Boss / Telegraph가 구분되도록 조정했습니다.
+`GameFlowController`가 전투, 보스 처치, Game Over, Run Complete 상태와 보스 전환을 관리합니다. 전투 중에만 일시정지할 수 있으며, 시간 배율과 플레이어 입력을 제어하고 재개 시 이전 시간 배율을 복원합니다. 재시작과 타이틀 전환 전에 시간 상태를 정리합니다.
 
----
+`RunCombatStats`는 보스별 전투 시간, 가한 피해와 받은 피해, 처치 및 최종 체력을 집계합니다. 실제 경과 시간을 사용하면서 일시정지 구간은 제외합니다. 결과 화면에서 전투 통계와 획득 업그레이드를 보여주고, `PersonalRecords`는 보스별 처치 시간과 전체 클리어 최고 기록을 `PlayerPrefs`에 저장해 최초 기록·신기록 등을 비교합니다.
 
-## 🏗 Architecture / Implementation
+### UI, 현지화와 오디오
 
-필요한 범위만 나누고, 같은 책임은 한곳에 둡니다.
+| 타이틀 | 환경설정 |
+|---|---|
+| <img src="Captures/title.png" alt="타이틀 화면" width="480" /> | <img src="Captures/settings.png" alt="환경설정 화면" width="480" /> |
 
-- Player / Boss 수치는 ScriptableObject, 진행 값은 Runtime State
-- 보스별 Controller + Telegraph + Config
-- `Health` 이벤트로 HUD, Feedback, Phase, Death 연출을 연결
-- Gameplay와 Presentation 컴포넌트 분리
-- `OnEnable` / `OnDisable`에서 이벤트 구독 쌍을 맞춤
-- Boss02 / Boss03 투사체 Object Pool, 비활성·사망 시 회수
-- Build Settings에는 `Main.unity`만 포함하며, Retry는 현재 Scene을 Reload합니다.
+- `Health`와 게임 진행 상태 이벤트를 HUD·결과 및 피드백에 연결하고, 활성화·비활성화 시 구독을 관리합니다.
+- Unity Localization String Table과 TextMeshPro를 사용해 한국어·영어 UI를 제공하며 언어 변경 시 관련 화면을 갱신합니다.
+- 환경설정에서 Master·BGM·SFX 볼륨과 언어를 조절합니다. 슬라이더 값을 데시벨로 변환해 AudioMixer에 적용하고 설정은 `PlayerPrefs`에 저장합니다.
 
----
+## 성능 분석과 알려진 제한
 
-## 🌐 Localization / Audio / UI
+Unity Profiler로 Editor 전투 환경의 CPU·GPU 사용과 프레임 시간, GC Alloc, 렌더링 지표를 분석했습니다. 이는 Editor 측정 결과이며 독립 실행 빌드의 성능과 구분합니다.
 
-- Unity Localization: Korean / English (Upgrade, 결과 UI)
-- TextMeshPro HUD: Player / Boss HP, Upgrade 선택, GameOver, RunComplete
-- AudioMixer: BGM / SFX / UI
+Windows Release 빌드의 자동화 검증 중 종료 시 네이티브 크래시가 발생했습니다. 이후 직접 실행하고 종료한 검증에서는 3회 연속 Exit Code 0을 확인했습니다. 크래시의 근본 원인은 확인되지 않았으며, 특정 빌드에서 문제가 해결됐다고 단정하지 않습니다.
 
----
+## 에셋 및 구현 범위
 
-## 🛠 Tech Stack
-
-- Unity 6000.4.2f1
-- C#
-- URP
-- Input System
-- TextMeshPro
-- Unity Localization
-- AudioMixer
-
----
-
-## 📦 Assets
-
-캐릭터, 애니메이션, 환경, 오디오의 일부는 Third-party asset입니다.
-
-Gameplay 코드, 전투 규칙, 보스 로직, GameFlow, 기둥 상호작용, Presentation 연동은 직접 구현했습니다.
-
----
-
-## 💡 Development Focus
-
-- 전투 규칙은 타이밍과 상태로 읽히게 유지한다
-- Gameplay 수치와 Presentation을 같은 레이어에 섞지 않는다
-- 보스 3종과 Upgrade·Retry까지 한 Run으로 닫는다
+캐릭터, 애니메이션, 환경, 오디오의 일부는 서드파티 에셋입니다. 플레이어 전투 규칙, 보스 로직, 진행 흐름, 업그레이드, 기둥 상호작용 및 연출 연동은 프로젝트에서 구현했습니다.
