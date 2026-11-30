@@ -5,6 +5,7 @@ using System.Collections.Generic;
 namespace AshenTrial
 {
     [DisallowMultipleComponent]
+    // 반복 생성되는 보스 투사체를 재사용해 Instantiate와 Destroy 호출을 줄인다.
     public sealed class BossProjectilePool : MonoBehaviour
     {
         [SerializeField] private BossProjectile projectilePrefab;
@@ -13,8 +14,27 @@ namespace AshenTrial
         private ObjectPool<BossProjectile> pool;
         private readonly List<BossProjectile> activeProjectiles = new List<BossProjectile>();
 
-        public float ProjectileWidth => projectilePrefab.GetComponent<SphereCollider>().radius *
-            projectilePrefab.transform.localScale.x * 2f;
+        public float ProjectileWidth
+        {
+            get
+            {
+                if (!TryGetProjectileWidth(out float width))
+                    throw new System.InvalidOperationException("BossProjectilePool: 유효한 투사체 Prefab과 SphereCollider가 필요합니다.");
+                return width;
+            }
+        }
+
+        public bool TryGetProjectileWidth(out float width)
+        {
+            width = 0f;
+            if (projectilePrefab == null || !projectilePrefab.TryGetComponent(out SphereCollider sphere))
+            {
+                Debug.LogError("BossProjectilePool: 투사체 Prefab과 SphereCollider가 필요합니다.", this);
+                return false;
+            }
+            width = sphere.radius * projectilePrefab.transform.localScale.x * 2f;
+            return true;
+        }
 
         public BossProjectile Spawn(Vector3 position, Vector3 direction, float speed, float damage,
             float lifetime, Health target, CharacterController targetBody)
@@ -23,7 +43,7 @@ namespace AshenTrial
             {
                 if (projectilePrefab == null)
                 {
-                    Debug.LogError("BossProjectilePool: Projectile prefab is required.", this);
+                    Debug.LogError("BossProjectilePool: 투사체 Prefab 참조가 필요합니다.", this);
                     return null;
                 }
                 pool = new ObjectPool<BossProjectile>(CreateProjectile, activeProjectiles.Add,

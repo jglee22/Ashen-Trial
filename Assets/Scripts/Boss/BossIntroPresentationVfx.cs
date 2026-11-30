@@ -4,6 +4,7 @@ namespace AshenTrial
 {
     [DefaultExecutionOrder(150)]
     [DisallowMultipleComponent]
+    // 전투 입력을 막지 않고 보스 등장 연출만 별도 재생한다.
     public sealed class BossIntroPresentationVfx : MonoBehaviour
     {
         [SerializeField] private Health health;
@@ -21,7 +22,7 @@ namespace AshenTrial
         {
             if (health == null || primary == null || secondary == null || followCamera == null)
             {
-                Debug.LogError("BossIntroPresentationVfx: Health, both particle systems and camera are required.", this);
+                Debug.LogError("BossIntroPresentationVfx: Health, 두 Particle System, 카메라 참조가 필요합니다.", this);
                 enabled = false;
                 return;
             }

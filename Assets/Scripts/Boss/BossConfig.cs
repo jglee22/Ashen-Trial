@@ -2,21 +2,22 @@ using UnityEngine;
 
 namespace AshenTrial
 {
-    [CreateAssetMenu(fileName = "BossConfig", menuName = "Ashen Trial/Boss Config")]
+    [CreateAssetMenu(fileName = "BossConfig", menuName = "Ashen Trial/Boss 설정")]
+    // Boss01의 전투 수치와 Phase 2 변화를 런타임 상태와 분리해 보관한다.
     public sealed class BossConfig : ScriptableObject
     {
-        [Header("General")]
+        [Header("기본 설정")]
         [SerializeField, Min(1f)] private float maxHealth = 300f;
         [SerializeField, Min(0f)] private float moveSpeed = 2f;
         [SerializeField, Min(0f)] private float rotationSpeed = 180f;
-        [Header("Melee Combo")]
+        [Header("근접 콤보")]
         [SerializeField, Min(0.1f)] private float attackRange = 2f;
         [SerializeField, Min(0f)] private float attackDamage = 25f;
         [SerializeField, Min(0f)] private float attackWindup = 0.65f;
         [SerializeField, Min(0.01f)] private float attackActiveDuration = 0.2f;
         [SerializeField, Min(0.01f)] private float attackRecovery = 1.2f;
         [SerializeField, Min(0.01f)] private float meleeInterval = 0.65f;
-        [Header("Charge")]
+        [Header("돌진")]
         [SerializeField, Min(0.1f)] private float chargeTriggerRange = 8f;
         [SerializeField, Min(0.01f)] private float chargeSpeed = 12f;
         [SerializeField, Min(0.01f)] private float chargeDistance = 6f;
@@ -25,13 +26,13 @@ namespace AshenTrial
         [SerializeField, Min(0.01f)] private float chargeRecovery = 1.2f;
         [SerializeField, Min(0f)] private float chargeDamage = 25f;
         [SerializeField, Min(0f)] private float chargeCooldown = 5f;
-        [Header("Circle AoE")]
+        [Header("원형 범위 공격")]
         [SerializeField, Min(0.1f)] private float aoeRadius = 4f;
         [SerializeField, Min(0f)] private float aoeWindup = 1f;
         [SerializeField, Min(0.01f)] private float aoeRecovery = 1.2f;
         [SerializeField, Min(0f)] private float aoeDamage = 25f;
         [SerializeField, Min(0f)] private float aoeCooldown = 5f;
-        [Header("Phase Two")]
+        [Header("2페이즈")]
         [SerializeField, Range(0f, 1f)] private float phaseTwoHealthRatio = 0.5f;
         [SerializeField, Min(0.01f)] private float phaseTwoMeleeRecovery = 0.9f;
         [SerializeField, Min(0.01f)] private float phaseTwoChargeSpeed = 15f;

@@ -57,7 +57,7 @@ namespace AshenTrial
             if (Time.unscaledTime < shakeUntil)
             {
                 float strength = shakeStrength * Mathf.Clamp01((shakeUntil - Time.unscaledTime) / shakeDuration);
-                // Deterministic visual noise leaves gameplay's Random stream untouched.
+                // 시각 효과용 난수는 게임플레이의 Random 스트림에 영향을 주지 않도록 분리한다.
                 ShakeOffset = (transform.right * Mathf.Sin(Time.unscaledTime * 83f) +
                     transform.up * Mathf.Sin(Time.unscaledTime * 107f)) * strength;
             }

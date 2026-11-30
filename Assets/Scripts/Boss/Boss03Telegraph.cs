@@ -19,7 +19,7 @@ namespace AshenTrial
             if (dashBounds == null || dashLine == null || circle == null || radialLines == null ||
                 radialLines.Length != 12 || System.Array.Exists(radialLines, line => line == null))
             {
-                Debug.LogError("Boss03Telegraph: Dash bounds, dash line, circle and twelve radial lines are required.", this);
+                Debug.LogError("Boss03Telegraph: Dash 경계, Dash 선, 원, 열두 개 방사형 선의 참조가 필요합니다.", this);
                 enabled = false;
                 return;
             }
@@ -35,7 +35,7 @@ namespace AshenTrial
                 dashBounds.transform.forward * (distance * 0.5f);
             center.y = groundHeight + surfaceOffset;
             dashLine.SetPositionAndRotation(center, dashBounds.transform.rotation);
-            // Include the initial hitbox footprint as well as its full travel distance.
+            // 초기 Hitbox 범위와 전체 이동 거리를 모두 경고 영역에 포함한다.
             dashLine.localScale = new Vector3(size.x, 0.02f, size.z + distance);
             dashLine.gameObject.SetActive(true);
         }

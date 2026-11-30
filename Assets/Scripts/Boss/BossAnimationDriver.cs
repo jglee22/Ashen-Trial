@@ -41,7 +41,7 @@ namespace AshenTrial
             if (animator == null || body == null || health == null || sources != 1 ||
                 animator.runtimeAnimatorController == null)
             {
-                Debug.LogError("BossAnimationDriver: Animator, body, health and exactly one boss controller are required.", this);
+                Debug.LogError("BossAnimationDriver: Animator, 몸체, 체력, 정확히 하나의 보스 Controller 참조가 필요합니다.", this);
                 enabled = false;
                 return;
             }
@@ -118,7 +118,7 @@ namespace AshenTrial
             var pattern = boss03.CurrentPattern;
             if (pattern == Boss03Controller.Pattern.SequentialGroundBurst)
             {
-                // Keep one uninterrupted loop across successive windups and burst intervals.
+                // 연속된 Windup과 Burst 간격을 하나의 끊기지 않는 Loop로 표현한다.
                 PlayLoop(state == Boss03Controller.BossState.Recovery ? Locomotion : GroundCast);
             }
             else if (pattern == Boss03Controller.Pattern.DashStrike &&
@@ -141,8 +141,8 @@ namespace AshenTrial
                 currentSegment = segment;
                 segmentDuration = Mathf.Max(remaining, 0.0001f);
             }
-            // Sample against the controller's timer, including its captured Phase 2 timing.
-            // No animation event or duplicated cooldown/phase calculation controls gameplay.
+            // 캡처된 Phase 2 타이밍을 포함해 Controller 타이머를 기준으로 샘플링한다.
+            // Animation Event나 중복된 쿨다운·Phase 계산이 게임플레이를 제어하지 않는다.
             float progress = 1f - Mathf.Clamp01(remaining / segmentDuration);
             animator.SetFloat(ActionTime, Mathf.Lerp(from, to, progress));
             SetAnimation(animation, 1f);

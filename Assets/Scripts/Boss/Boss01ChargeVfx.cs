@@ -4,6 +4,7 @@ namespace AshenTrial
 {
     [DefaultExecutionOrder(150)]
     [DisallowMultipleComponent]
+    // Boss01의 실제 돌진 상태와 충돌 시점에만 먼지 연출을 재생한다.
     public sealed class Boss01ChargeVfx : MonoBehaviour
     {
         [SerializeField] private BossController boss;
@@ -18,7 +19,7 @@ namespace AshenTrial
         {
             if (boss == null || health == null || moveDust == null || impactDust == null)
             {
-                Debug.LogError("Boss01ChargeVfx: Boss, health and both dust particle systems are required.", this);
+                Debug.LogError("Boss01ChargeVfx: Boss, 체력, 두 먼지 Particle System 참조가 필요합니다.", this);
                 enabled = false;
                 return;
             }

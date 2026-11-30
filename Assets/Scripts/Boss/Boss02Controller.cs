@@ -4,6 +4,7 @@ namespace AshenTrial
 {
     [DisallowMultipleComponent]
     [RequireComponent(typeof(CharacterController), typeof(Health))]
+    // 거리를 유지하는 원거리 보스의 위치 선정과 공격 패턴 흐름을 관리한다.
     public sealed class Boss02Controller : MonoBehaviour
     {
         public enum BossState { Decision, Approach, Reposition, Windup, Recovery, Dead }
@@ -48,12 +49,16 @@ namespace AshenTrial
             if (config == null || health == null || target == null || targetHealth == null || targetBody == null ||
                 projectilePool == null || projectileSpawn == null || telegraph == null)
             {
-                Debug.LogError("Boss02Controller: Config, Health, player, projectile and telegraph references are required.", this);
+                Debug.LogError("Boss02Controller: Config, Health, 플레이어, 투사체, Telegraph 참조가 필요합니다.", this);
+                enabled = false;
+                return;
+            }
+            if (!projectilePool.TryGetProjectileWidth(out projectileWidth))
+            {
                 enabled = false;
                 return;
             }
             health.Initialize(config.maxHealth);
-            projectileWidth = projectilePool.ProjectileWidth;
             BossLocomotion.IgnoreTargetChildSolidColliders(body, target);
             CancelPattern();
         }
@@ -87,6 +92,7 @@ namespace AshenTrial
 
         private void Update()
         {
+            if (Time.timeScale == 0f) return;
             if (health.IsDead)
             {
                 if (state != BossState.Dead) OnDeath();

@@ -19,7 +19,7 @@ namespace AshenTrial
             if (visualRenderers == null || visualRenderers.Length == 0 ||
                 System.Array.Exists(visualRenderers, visual => visual == null))
             {
-                Debug.LogError("HitFlashFeedback: Visual Renderer references are required.", this);
+                Debug.LogError("HitFlashFeedback: 시각 Renderer 참조가 필요합니다.", this);
                 enabled = false;
                 return;
             }
@@ -40,7 +40,7 @@ namespace AshenTrial
                 if (!flashing) visualRenderers[i].GetPropertyBlock(originals[i]);
                 visualRenderers[i].GetPropertyBlock(flashes[i]);
                 flashes[i].SetColor(BaseColor, color);
-                // A palette texture otherwise keeps its dark colors even with a white tint.
+                // 팔레트 텍스처는 흰색 Tint만 적용하면 어두운 색이 남으므로 색을 별도로 보정한다.
                 if (replaceBaseMapDuringFlash) flashes[i].SetTexture(BaseMap, Texture2D.whiteTexture);
                 visualRenderers[i].SetPropertyBlock(flashes[i]);
             }

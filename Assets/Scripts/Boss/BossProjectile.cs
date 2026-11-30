@@ -28,7 +28,7 @@ namespace AshenTrial
             launched = true;
             if (target == null || body == null || direction.sqrMagnitude < 0.000001f || speed <= 0f || lifetime <= 0f)
             {
-                Debug.LogError("BossProjectile: Valid direction, speed, lifetime and target references are required.", this);
+                Debug.LogError("BossProjectile: 유효한 방향, 속도, 수명, 대상 참조가 필요합니다.", this);
                 Release();
                 return;
             }
@@ -46,11 +46,12 @@ namespace AshenTrial
 
         private void Update()
         {
+            if (Time.timeScale == 0f) return;
             if (!launched || spent) return;
             float step = Mathf.Min(Time.deltaTime, remainingLifetime);
             Vector3 displacement = Direction * (Speed * step);
-            // Sweep only against the designated body, ignoring visual and attack colliders.
-            // This also catches a fast projectile crossing the entire body between frames.
+            // 시각·공격 Collider는 무시하고 지정한 몸체만 Sweep한다.
+            // 프레임 사이에 몸체를 완전히 통과하는 빠른 투사체도 판정할 수 있다.
             if (targetBody != null && targetBody.enabled && targetBody.gameObject.activeInHierarchy)
             {
                 float radius = hitCollider.radius * Mathf.Max(Mathf.Abs(transform.lossyScale.x),
@@ -60,8 +61,8 @@ namespace AshenTrial
                 float bodyRadius = targetBody.radius * Mathf.Max(Mathf.Abs(scale.x), Mathf.Abs(scale.z));
                 float halfSegment = Mathf.Max(0f, targetBody.height * Mathf.Abs(scale.y) * 0.5f - bodyRadius);
                 Vector3 center = targetBody.transform.TransformPoint(targetBody.center);
-                // Both combatants remain upright on this arena. Closest horizontal point on the
-                // travelled segment gives the capsule distance at the projectile's fixed height.
+                // 이 아레나의 전투자는 수직을 유지한다. 이동 구간의 가장 가까운 수평 지점으로
+                // 투사체 높이에서 Capsule까지의 거리를 계산한다.
                 float along = Mathf.Clamp(Vector3.Dot(center - start, Direction), 0f, displacement.magnitude);
                 Vector3 closest = start + Direction * along;
                 Vector3 onBody = new Vector3(center.x, Mathf.Clamp(closest.y,

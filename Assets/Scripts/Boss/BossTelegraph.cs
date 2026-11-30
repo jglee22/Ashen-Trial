@@ -18,7 +18,7 @@ namespace AshenTrial
         {
             if (attackBounds == null || meleeArea == null || chargeLine == null || circleArea == null)
             {
-                Debug.LogError("BossTelegraph: Attack Bounds and all three visual references are required.", this);
+                Debug.LogError("BossTelegraph: 공격 경계와 세 개의 시각 참조가 필요합니다.", this);
                 enabled = false;
                 return;
             }
@@ -35,9 +35,8 @@ namespace AshenTrial
                 new Vector3(Mathf.Abs(scale.x), Mathf.Abs(scale.y), Mathf.Abs(scale.z)));
             meleeArea.SetPositionAndRotation(center, attackBounds.transform.rotation);
             meleeArea.localScale = new Vector3(size.x, surfaceHeight, size.z);
-            // Charge moves the boss root ChargeDistance. Keep the line start at the current
-            // hitbox front, but place the far edge on that root stop — not another ChargeDistance
-            // beyond the hitbox.
+            // 돌진은 보스 루트가 ChargeDistance만큼 이동한다. 선 시작점은 현재 Hitbox 앞면에
+            // 두되, 끝점은 Hitbox 이후에 거리를 한 번 더 더하지 않고 루트의 실제 정지 지점에 맞춘다.
             Vector3 chargeEnd = new Vector3(transform.position.x, center.y, transform.position.z) +
                 transform.forward * chargeDistance;
             Vector3 chargeStart = center + transform.forward * (size.z * 0.5f);

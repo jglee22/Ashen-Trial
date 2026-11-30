@@ -47,6 +47,198 @@ MonoBehaviour:
     m_Key: ui.hud.player
     m_Metadata:
       m_Items: []
+  - m_Id: 25487299341344768
+    m_Key: ui.pause.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 25487299353927680
+    m_Key: ui.pause.resume
+    m_Metadata:
+      m_Items: []
+  - m_Id: 25487299353927681
+    m_Key: ui.pause.mainmenu
+    m_Metadata:
+      m_Items: []
+  - m_Id: 25488041309528064
+    m_Key: ui.boss.name.1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 25488041326305280
+    m_Key: ui.boss.name.2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 25488041326305281
+    m_Key: ui.boss.name.3
+    m_Metadata:
+      m_Items: []
+  - m_Id: 25502104504655872
+    m_Key: ui.settings.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 25502104517238784
+    m_Key: ui.settings.master
+    m_Metadata:
+      m_Items: []
+  - m_Id: 25502104517238785
+    m_Key: ui.settings.bgm
+    m_Metadata:
+      m_Items: []
+  - m_Id: 25502104517238786
+    m_Key: ui.settings.sfx
+    m_Metadata:
+      m_Items: []
+  - m_Id: 25502104517238787
+    m_Key: ui.settings.language
+    m_Metadata:
+      m_Items: []
+  - m_Id: 25502104517238788
+    m_Key: ui.settings.back
+    m_Metadata:
+      m_Items: []
+  - m_Id: 25502104517238789
+    m_Key: ui.settings.open
+    m_Metadata:
+      m_Items: []
+  - m_Id: 25543819177385984
+    m_Key: ui.upgrade.acquired
+    m_Metadata:
+      m_Items: []
+  - m_Id: 25543819194163200
+    m_Key: ui.upgrade.none
+    m_Metadata:
+      m_Items: []
+  - m_Id: 25543819194163201
+    m_Key: ui.stat.attack
+    m_Metadata:
+      m_Items: []
+  - m_Id: 25543819194163202
+    m_Key: ui.stat.heavy
+    m_Metadata:
+      m_Items: []
+  - m_Id: 25543819194163203
+    m_Key: ui.stat.finisher
+    m_Metadata:
+      m_Items: []
+  - m_Id: 25543819194163204
+    m_Key: ui.stat.move
+    m_Metadata:
+      m_Items: []
+  - m_Id: 25543819194163205
+    m_Key: ui.stat.health
+    m_Metadata:
+      m_Items: []
+  - m_Id: 25543819194163206
+    m_Key: ui.stat.current_health
+    m_Metadata:
+      m_Items: []
+  - m_Id: 25543819194163207
+    m_Key: ui.stat.attack_speed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 25543819194163208
+    m_Key: ui.stat.dodge
+    m_Metadata:
+      m_Items: []
+  - m_Id: 25543819194163209
+    m_Key: ui.stat.seconds
+    m_Metadata:
+      m_Items: []
+  - m_Id: 25575650425724928
+    m_Key: ui.stats.boss_time
+    m_Metadata:
+      m_Items: []
+  - m_Id: 25575650438307840
+    m_Key: ui.stats.defeated_count
+    m_Metadata:
+      m_Items: []
+  - m_Id: 25575650438307841
+    m_Key: ui.stats.defeated
+    m_Metadata:
+      m_Items: []
+  - m_Id: 25575650438307842
+    m_Key: ui.stats.failed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 25575650438307843
+    m_Key: ui.stats.not_reached
+    m_Metadata:
+      m_Items: []
+  - m_Id: 25575650438307844
+    m_Key: ui.stats.total_time
+    m_Metadata:
+      m_Items: []
+  - m_Id: 25575650438307845
+    m_Key: ui.stats.damage_dealt
+    m_Metadata:
+      m_Items: []
+  - m_Id: 25575650438307846
+    m_Key: ui.stats.damage_received
+    m_Metadata:
+      m_Items: []
+  - m_Id: 25575650438307847
+    m_Key: ui.stats.remaining_hp
+    m_Metadata:
+      m_Items: []
+  - m_Id: 25602692789723136
+    m_Key: ui.records.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 25602692802306048
+    m_Key: ui.records.open
+    m_Metadata:
+      m_Items: []
+  - m_Id: 25602692802306049
+    m_Key: ui.records.best_clear
+    m_Metadata:
+      m_Items: []
+  - m_Id: 25602692802306050
+    m_Key: ui.records.current
+    m_Metadata:
+      m_Items: []
+  - m_Id: 25602692802306051
+    m_Key: ui.records.previous
+    m_Metadata:
+      m_Items: []
+  - m_Id: 25602692802306052
+    m_Key: ui.records.first_clear
+    m_Metadata:
+      m_Items: []
+  - m_Id: 25602692802306053
+    m_Key: ui.records.first
+    m_Metadata:
+      m_Items: []
+  - m_Id: 25602692802306054
+    m_Key: ui.records.new
+    m_Metadata:
+      m_Items: []
+  - m_Id: 25602692802306055
+    m_Key: ui.records.equal
+    m_Metadata:
+      m_Items: []
+  - m_Id: 25602692802306056
+    m_Key: ui.records.slower
+    m_Metadata:
+      m_Items: []
+  - m_Id: 25602692802306057
+    m_Key: ui.records.none
+    m_Metadata:
+      m_Items: []
+  - m_Id: 25604983097810944
+    m_Key: ui.records.difference
+    m_Metadata:
+      m_Items: []
+  - m_Id: 25604983110393856
+    m_Key: ui.records.best_boss
+    m_Metadata:
+      m_Items: []
+  - m_Id: 25923534635556864
+    m_Key: ui.title.start
+    m_Metadata:
+      m_Items: []
+  - m_Id: 25923534648139776
+    m_Key: ui.title.quit
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

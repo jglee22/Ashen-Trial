@@ -57,14 +57,14 @@ namespace AshenTrial
             controller = GetComponent<CharacterController>();
             if (config == null || health == null || target == null || targetHealth == null || hitbox == null || telegraph == null)
             {
-                Debug.LogError("BossController: Config, Health, Target, Target Health, Hitbox and Telegraph references are required.", this);
+                Debug.LogError("BossController: Config, Health, Target, Target Health, Hitbox, Telegraph 참조가 필요합니다.", this);
                 enabled = false;
                 return;
             }
             health.Initialize(config.MaxHealth);
             fightPhase = FightPhase.One;
-            // The player's forward marker has a solid collider outside its body.
-            // Keep body collision, but do not let visual child colliders block approach.
+            // 플레이어 전방 마커에는 몸체 밖의 Solid Collider가 있다.
+            // 몸체 충돌은 유지하되 시각용 자식 Collider가 접근을 막지 않도록 제외한다.
             BossLocomotion.IgnoreTargetChildSolidColliders(controller, target);
             StopAttack();
             state = BossState.Ready;
@@ -93,6 +93,7 @@ namespace AshenTrial
 
         private void Update()
         {
+            if (Time.timeScale == 0f) return;
             if (health.IsDead)
             {
                 if (state != BossState.Dead) OnDeath();
@@ -144,7 +145,7 @@ namespace AshenTrial
                 }
             }
 
-            // A lethal hit can disable this boss synchronously through GameOver.
+            // 치명타는 GameOver 처리로 이 보스를 같은 프레임에 비활성화할 수 있다.
             if (!isActiveAndEnabled || !controller.enabled) return;
             verticalSpeed = BossLocomotion.TickGravity(controller, verticalSpeed, Time.deltaTime);
             Vector3 previousPosition = transform.position;
@@ -179,7 +180,7 @@ namespace AshenTrial
         {
             Collider col = hit.collider;
             if (col.isTrigger) return false;
-            // Floor contacts also invoke this callback; the old Sides mask ignored them.
+            // 바닥 접촉도 이 콜백을 호출하므로 수직 법선은 장애물로 취급하지 않는다.
             if (Mathf.Abs(hit.normal.y) >= 0.5f) return false;
             if (col.transform.IsChildOf(transform)) return false;
             if (target != null && col.transform != target && col.transform.IsChildOf(target))
@@ -196,7 +197,7 @@ namespace AshenTrial
             if (melee && previousPattern != Pattern.MeleeCombo) return Pattern.MeleeCombo;
             if (charge && previousPattern != Pattern.Charge) return Pattern.Charge;
             if (aoe && previousPattern != Pattern.CircleAoE) return Pattern.CircleAoE;
-            // Reuse the last pattern only when no other eligible candidate exists.
+            // 다른 실행 가능한 패턴이 없을 때만 직전 패턴을 다시 선택한다.
             if (melee) return Pattern.MeleeCombo;
             if (charge) return Pattern.Charge;
             if (aoe) return Pattern.CircleAoE;
@@ -207,7 +208,7 @@ namespace AshenTrial
         {
             currentPattern = pattern;
             previousPattern = pattern;
-            // Keep an in-flight pattern's timing and warning radius stable across the HP threshold.
+            // 진행 중인 패턴은 HP 임계값을 넘어도 타이밍과 경고 범위를 유지한다.
             patternPhaseTwo = fightPhase == FightPhase.Two;
             swingIndex = 0;
             phase = AttackPhase.Windup;

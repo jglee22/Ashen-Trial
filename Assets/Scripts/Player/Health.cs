@@ -3,16 +3,18 @@ using UnityEngine;
 namespace AshenTrial
 {
     [DisallowMultipleComponent]
+    // 피해, 무적 판정, 사망 이벤트를 제공하는 공통 체력 컴포넌트다.
     public sealed class Health : MonoBehaviour
     {
         [SerializeField, Min(1f)] private float maxHp = 100f;
-        [SerializeField, Tooltip("Runtime HP; initialized from Max HP in Awake.")]
+        [SerializeField, Tooltip("런타임 체력입니다. Awake에서 최대 체력으로 초기화됩니다.")]
         private float currentHp;
         [SerializeField] private bool deactivateOnDeath = true;
 
         public System.Func<bool> DamageBlocked { private get; set; }
         public event System.Action Damaged;
         public event System.Action<float> DamageApplied;
+        public event System.Action<float, Transform> DamageAppliedBy;
         public event System.Action Died;
         public event System.Action Changed;
 
@@ -47,16 +49,22 @@ namespace AshenTrial
         {
             if (amount <= 0f || float.IsNaN(amount) || float.IsInfinity(amount)) return;
             bool wasDead = IsDead;
-            maxHp = MaxHp + amount;
-            if (!wasDead) currentHp = Mathf.Min(MaxHp, currentHp + amount);
+            float nextCurrentHp = PreviewIncreasedCurrentHealth(amount);
+            maxHp = PreviewIncreasedMaxHealth(amount);
+            if (!wasDead) currentHp = nextCurrentHp;
             Changed?.Invoke();
         }
 
-        public void TakeDamage(float amount) => TakeDamage(amount, false, default);
+        public float PreviewIncreasedMaxHealth(float amount) => MaxHp + amount;
+        public float PreviewIncreasedCurrentHealth(float amount) => IsDead ? currentHp : Mathf.Min(PreviewIncreasedMaxHealth(amount), currentHp + amount);
 
-        public void TakeDamage(float amount, Vector3 hitPoint) => TakeDamage(amount, true, hitPoint);
+        public void TakeDamage(float amount) => TakeDamage(amount, false, default, null);
 
-        private void TakeDamage(float amount, bool hasHitPoint, Vector3 hitPoint)
+        public void TakeDamage(float amount, Vector3 hitPoint) => TakeDamage(amount, true, hitPoint, null);
+
+        public void TakeDamage(float amount, Vector3 hitPoint, Transform attacker) => TakeDamage(amount, true, hitPoint, attacker);
+
+        private void TakeDamage(float amount, bool hasHitPoint, Vector3 hitPoint, Transform attacker)
         {
             if (!isActiveAndEnabled || IsDead || amount <= 0f || float.IsNaN(amount)) return;
             if (DamageBlocked != null && DamageBlocked()) return;
@@ -70,6 +78,7 @@ namespace AshenTrial
                 hasLastHitPoint = hasHitPoint;
                 lastHitPoint = hitPoint;
                 DamageApplied?.Invoke(appliedDamage);
+                DamageAppliedBy?.Invoke(appliedDamage, attacker);
                 hasLastHitPoint = false;
             }
             if (IsDead)

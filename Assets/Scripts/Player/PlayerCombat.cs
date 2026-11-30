@@ -31,6 +31,13 @@ namespace AshenTrial
         private bool isHeavy;
         private float remainingTime;
         private float recoveryTime;
+        private bool paused;
+        private int resumeFrame = -1;
+        public void SetPaused(bool value)
+        {
+            paused = value;
+            if (!value) resumeFrame = Time.frameCount;
+        }
 
         public AttackPhase Phase => phase;
         public int ComboStep => comboStep;
@@ -61,7 +68,7 @@ namespace AshenTrial
                 heavyAttackActionReference == null || heavyAttackActionReference.action == null ||
                 heavyAttackActionReference.action.type != InputActionType.Button)
             {
-                Debug.LogError("PlayerCombat: Config, Player/Attack, Player/HeavyAttack and Hitbox references are required.", this);
+                Debug.LogError("PlayerCombat: Config, Player/Attack, Player/HeavyAttack, Hitbox 참조가 필요합니다.", this);
                 enabled = false;
                 return;
             }
@@ -121,7 +128,7 @@ namespace AshenTrial
 
         private void Update()
         {
-            if (attackAction == null || heavyAttackAction == null) return;
+            if (paused || Time.frameCount == resumeFrame || attackAction == null || heavyAttackAction == null) return;
             TickAttack(Time.deltaTime, attackAction.WasPressedThisFrame(),
                 heavyAttackAction.WasPressedThisFrame());
         }
@@ -180,7 +187,7 @@ namespace AshenTrial
             if (pressed && comboWindowOpen) nextAttackQueued = true;
             if (remainingTime > 0f) return;
             comboWindowOpen = false;
-            // One transition per frame keeps every phase observable even during a long frame.
+            // 긴 프레임에서도 각 단계를 관찰할 수 있도록 프레임당 상태 전환은 한 번만 허용한다.
             switch (phase)
             {
                 case AttackPhase.Windup:

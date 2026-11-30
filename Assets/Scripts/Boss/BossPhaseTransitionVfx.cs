@@ -4,6 +4,7 @@ namespace AshenTrial
 {
     [DefaultExecutionOrder(150)]
     [DisallowMultipleComponent]
+    // 보스가 Phase 2에 최초 진입할 때의 시각 연출을 한 번만 재생한다.
     public sealed class BossPhaseTransitionVfx : MonoBehaviour
     {
         [SerializeField] private Health health;
@@ -18,7 +19,7 @@ namespace AshenTrial
         {
             if (health == null || primary == null || secondary == null || followCamera == null)
             {
-                Debug.LogError("BossPhaseTransitionVfx: Health, both particle systems and camera are required.", this);
+                Debug.LogError("BossPhaseTransitionVfx: Health, 두 Particle System, 카메라 참조가 필요합니다.", this);
                 enabled = false;
                 return;
             }

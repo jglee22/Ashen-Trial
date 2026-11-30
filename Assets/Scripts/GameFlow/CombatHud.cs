@@ -1,10 +1,13 @@
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
+using UnityEngine.Localization;
+using UnityEngine.Localization.Settings;
 
 namespace AshenTrial
 {
     [DisallowMultipleComponent]
+    // 플레이어와 현재 보스의 체력·진행 상태를 HUD에 반영한다.
     public sealed class CombatHud : MonoBehaviour
     {
         [SerializeField] private Health playerHealth;
@@ -22,7 +25,7 @@ namespace AshenTrial
         {
             if (playerHealth != null && gameFlow != null && playerPanel != null && bossPanel != null &&
                 playerFill != null && bossFill != null && playerHpText != null && bossNameText != null && bossHpText != null) return;
-            Debug.LogError("CombatHud: Health, GameFlow, panels, bars and TMP references are required.", this);
+            Debug.LogError("CombatHud: Health, GameFlow, 패널, 바, TMP 참조가 필요합니다.", this);
             enabled = false;
         }
 
@@ -31,6 +34,7 @@ namespace AshenTrial
             if (playerHealth == null || gameFlow == null) return;
             playerHealth.Changed += RefreshPlayer;
             gameFlow.StateChanged += RefreshFlow;
+            LocalizationSettings.SelectedLocaleChanged += OnLocaleChanged;
             RefreshFlow();
         }
 
@@ -42,10 +46,22 @@ namespace AshenTrial
             bool combat = gameFlow.State == GameFlowController.GameFlowState.Combat;
             playerPanel.SetActive(combat || gameFlow.State == GameFlowController.GameFlowState.BossDefeated);
             bossPanel.SetActive(combat);
-            bossNameText.text = gameFlow.CurrentBossIndex == 0 ? "BOSS I" :
-                gameFlow.CurrentBossIndex == 1 ? "BOSS II" : "FINAL BOSS";
+            RefreshBossName();
             RefreshPlayer();
             RefreshBoss();
+        }
+
+        private void OnLocaleChanged(Locale locale) => RefreshBossName();
+
+        private void RefreshBossName()
+        {
+            bossNameText.text = GetBossName(gameFlow.CurrentBossIndex);
+        }
+
+        public static string GetBossName(int index)
+        {
+            string key = index == 0 ? "ui.boss.name.1" : index == 1 ? "ui.boss.name.2" : "ui.boss.name.3";
+            return LocalizationSettings.StringDatabase.GetLocalizedString("UI", key);
         }
 
         private void RefreshPlayer()
@@ -65,6 +81,7 @@ namespace AshenTrial
         {
             if (playerHealth != null) playerHealth.Changed -= RefreshPlayer;
             if (gameFlow != null) gameFlow.StateChanged -= RefreshFlow;
+            LocalizationSettings.SelectedLocaleChanged -= OnLocaleChanged;
             if (observedBoss != null) observedBoss.Changed -= RefreshBoss;
             observedBoss = null;
         }

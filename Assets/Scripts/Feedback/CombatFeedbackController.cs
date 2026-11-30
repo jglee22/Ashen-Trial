@@ -3,6 +3,7 @@ using UnityEngine;
 namespace AshenTrial
 {
     [DisallowMultipleComponent]
+    // 피해 이벤트를 카메라, 타격 효과, 숫자 표시, Hit Stop 연출로 연결한다.
     public sealed class CombatFeedbackController : MonoBehaviour
     {
         [System.Serializable]
@@ -21,24 +22,24 @@ namespace AshenTrial
         [SerializeField] private GameAudio gameAudio;
         [SerializeField] private PlayerCombat playerCombat;
         [SerializeField] private GameObject playerHitImpactPrefab;
-        [Header("Hit Stop")]
+        [Header("타격 정지")]
         [SerializeField, Min(0f)] private float hitStopDuration = 0.05f;
         [SerializeField, Min(0f)] private float heavyHitStopDuration = 0.08f;
-        [Header("Camera Shake")]
+        [Header("카메라 흔들림")]
         [SerializeField, Min(0f)] private float bossShakeStrength = 0.06f;
         [SerializeField, Min(0f)] private float bossShakeDuration = 0.12f;
         [SerializeField, Min(0f)] private float heavyShakeStrength = 0.08f;
         [SerializeField, Min(0f)] private float heavyShakeDuration = 0.16f;
         [SerializeField, Min(0f)] private float playerShakeStrength = 0.14f;
         [SerializeField, Min(0f)] private float playerShakeDuration = 0.18f;
-        [Header("Hit Flash")]
+        [Header("피격 점멸")]
         [SerializeField] private Color flashColor = Color.white;
         [SerializeField, Min(0f)] private float flashDuration = 0.12f;
-        [Header("Damage Number")]
+        [Header("피해 수치")]
         [SerializeField, Min(0.01f)] private float numberDuration = 0.7f;
         [SerializeField] private float numberHeight = 2.4f;
         [SerializeField] private float numberRise = 0.8f;
-        [Header("Hit Impact")]
+        [Header("타격 효과")]
         [SerializeField, Min(0.05f)] private float hitImpactLifetime = 0.4f;
         [SerializeField, Min(1f)] private float uppercutImpactScale = 1.25f;
         private const int UppercutComboStep = 3;
@@ -55,7 +56,7 @@ namespace AshenTrial
             if (playerHealth == null || gameFlow == null || followCamera == null || viewCamera == null ||
                 damageNumberPrefab == null || targets == null || targets.Length == 0)
             {
-                Debug.LogError("CombatFeedbackController: Health, flow, camera, number prefab and target references are required.", this);
+                Debug.LogError("CombatFeedbackController: Health, 흐름, 카메라, 숫자 Prefab, 대상 참조가 필요합니다.", this);
                 enabled = false;
                 return;
             }
@@ -65,7 +66,7 @@ namespace AshenTrial
                 TargetFeedback target = targets[i];
                 if (target == null || target.health == null || target.flash == null)
                 {
-                    Debug.LogError("CombatFeedbackController: Each target needs Health and Hit Flash.", this);
+                    Debug.LogError("CombatFeedbackController: 각 대상에는 Health와 Hit Flash가 필요합니다.", this);
                     enabled = false;
                     return;
                 }
@@ -151,7 +152,7 @@ namespace AshenTrial
             return fallback;
         }
 
-        private void RestoreTimeScale()
+        public void RestoreTimeScale()
         {
             if (!hitStopped) return;
             Time.timeScale = previousTimeScale;

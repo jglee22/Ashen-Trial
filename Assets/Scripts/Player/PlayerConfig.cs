@@ -2,26 +2,27 @@ using UnityEngine;
 
 namespace AshenTrial
 {
-    [CreateAssetMenu(fileName = "PlayerConfig", menuName = "Ashen Trial/Player Config")]
+    [CreateAssetMenu(fileName = "PlayerConfig", menuName = "Ashen Trial/플레이어 설정")]
+    // 플레이어 전투·이동·회피 수치를 런타임 상태와 분리해 보관한다.
     public sealed class PlayerConfig : ScriptableObject
     {
         [SerializeField, Min(0f)] private float moveSpeed = 6f;
         [SerializeField, Min(0f)] private float rotationSpeed = 720f;
-        [Header("Basic Attack")]
+        [Header("기본 공격")]
         [SerializeField, Min(0f)] private float attackDamage = 25f;
         [SerializeField, Min(0f)] private float windupDuration = 0.2f;
         [SerializeField, Min(0.01f)] private float activeDuration = 0.15f;
         [SerializeField, Min(0f)] private float recoveryDuration = 0.35f;
-        [Header("Heavy Attack")]
+        [Header("강공격")]
         [SerializeField, Min(0f)] private float heavyAttackDamage = 45f;
         [SerializeField, Min(0f)] private float heavyWindupDuration = 0.35f;
         [SerializeField, Min(0.01f)] private float heavyActiveDuration = 0.18f;
         [SerializeField, Min(0f)] private float heavyRecoveryDuration = 0.55f;
         [SerializeField, Min(1f)] private float heavyHitboxScale = 1.15f;
-        [Header("Combo Window (Recovery normalized time)")]
+        [Header("콤보 입력 구간 (회복 정규화 시간)")]
         [SerializeField, Range(0f, 1f)] private float comboWindowStart = 0.15f;
         [SerializeField, Range(0f, 1f)] private float comboWindowEnd = 0.85f;
-        [Header("Health and Dodge")]
+        [Header("체력 및 회피")]
         [SerializeField, Min(1f)] private float maxHealth = 100f;
         [SerializeField, Min(0f)] private float hitInvincibilityDuration = 0.75f;
         [SerializeField, Min(0f)] private float dodgeDistance = 3f;

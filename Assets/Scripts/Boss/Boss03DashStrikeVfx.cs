@@ -4,6 +4,7 @@ namespace AshenTrial
 {
     [DefaultExecutionOrder(150)]
     [DisallowMultipleComponent]
+    // Boss03의 DashStrike 상태에 맞춰 이동 궤적 연출을 제어한다.
     public sealed class Boss03DashStrikeVfx : MonoBehaviour
     {
         [SerializeField] private Boss03Controller boss;
@@ -18,7 +19,7 @@ namespace AshenTrial
         {
             if (boss == null || health == null || startBurst == null || slash == null || dashTrail == null)
             {
-                Debug.LogError("Boss03DashStrikeVfx: Boss, health, burst, slash and trail references are required.", this);
+                Debug.LogError("Boss03DashStrikeVfx: Boss, 체력, Burst, Slash, Trail 참조가 필요합니다.", this);
                 enabled = false;
                 return;
             }

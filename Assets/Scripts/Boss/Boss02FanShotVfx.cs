@@ -4,6 +4,7 @@ namespace AshenTrial
 {
     [DefaultExecutionOrder(150)]
     [DisallowMultipleComponent]
+    // Boss02의 부채꼴 투사체 발사 타이밍에 맞춰 대표 VFX를 재생한다.
     public sealed class Boss02FanShotVfx : MonoBehaviour
     {
         [SerializeField] private Boss02Controller boss;
@@ -17,7 +18,7 @@ namespace AshenTrial
         {
             if (boss == null || health == null || castFlash == null || castStreaks == null)
             {
-                Debug.LogError("Boss02FanShotVfx: Boss, health and both particle systems are required.", this);
+                Debug.LogError("Boss02FanShotVfx: Boss, 체력, 두 Particle System 참조가 필요합니다.", this);
                 enabled = false;
                 return;
             }

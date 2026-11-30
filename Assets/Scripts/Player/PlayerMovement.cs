@@ -17,6 +17,8 @@ namespace AshenTrial
         private InputAction moveAction;
         private float verticalSpeed;
         private PlayerFollowCamera cameraFollow;
+        private bool paused;
+        public void SetPaused(bool value) => paused = value;
 
         public float MoveSpeed => config != null ? config.MoveSpeed * (upgrades != null ? upgrades.MoveSpeedMultiplier : 1f) : 0f;
         public Vector2 MoveInput => moveAction != null ?
@@ -66,7 +68,7 @@ namespace AshenTrial
 
         private void Update()
         {
-            if (moveAction == null || !characterController.enabled)
+            if (paused || moveAction == null || !characterController.enabled)
                 return;
 
             Vector2 input = MoveInput;
@@ -74,7 +76,7 @@ namespace AshenTrial
             Vector3 horizontalDisplacement = dodge != null && dodge.IsDodging ?
                 dodge.ConsumeDisplacement(Time.deltaTime) : velocity * Time.deltaTime;
 
-            // CharacterController는 중력을 자동 적용하지 않는다.
+            // CharacterController는 중력을 자동 적용하지 않으므로 수직 속도를 별도로 누적한다.
             if (characterController.isGrounded && verticalSpeed < 0f)
                 verticalSpeed = -2f;
             verticalSpeed += Physics.gravity.y * Time.deltaTime;

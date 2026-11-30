@@ -7,7 +7,7 @@ namespace AshenTrial
     [RequireComponent(typeof(BoxCollider), typeof(Rigidbody))]
     public sealed class AttackHitbox : MonoBehaviour
     {
-        [SerializeField, Tooltip("Optional target restriction. Empty allows any Health except the owner.")]
+        [SerializeField, Tooltip("선택적 대상 제한입니다. 비워 두면 소유자를 제외한 모든 Health를 대상으로 합니다.")]
         private Health targetHealth;
         private readonly HashSet<Health> hitTargets = new HashSet<Health>();
         private BoxCollider hitCollider;
@@ -38,7 +38,7 @@ namespace AshenTrial
             hitCollider.enabled = active;
             if (!active) return;
 
-            // Catch targets already inside when the collider is enabled, without per-frame searches.
+            // 매 프레임 탐색하지 않고 Collider 활성화 시점에 이미 겹친 대상도 판정한다.
             Physics.SyncTransforms();
             Vector3 scale = transform.lossyScale;
             Vector3 halfSize = Vector3.Scale(hitCollider.size * 0.5f,
@@ -70,13 +70,13 @@ namespace AshenTrial
             if (targetHealth != null && health != targetHealth) return;
             if (health == null || !health.isActiveAndEnabled || health.IsDead ||
                 health.transform.IsChildOf(owner)) return;
-            // Child attack triggers and visual markers must not extend a character's hurt volume.
+            // 자식 공격 Trigger나 시각 마커가 캐릭터의 피격 범위를 넓히지 않도록 제외한다.
             if (health.TryGetComponent<CharacterController>(out var body) && other != body) return;
             if (!hitTargets.Add(health)) return;
             Vector3 hitPoint = presentationHand != null
                 ? presentationHand.position
                 : transform.TransformPoint(hitCollider.center);
-            health.TakeDamage(damage, hitPoint);
+            health.TakeDamage(damage, hitPoint, owner);
         }
 
         private void OnDisable() => SetActive(false);

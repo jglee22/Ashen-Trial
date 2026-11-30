@@ -4,6 +4,7 @@ using UnityEngine;
 namespace AshenTrial
 {
     [DisallowMultipleComponent]
+    // 플레이 중 핵심 전투 상태를 TMP 텍스트로 표시하는 디버그 뷰다.
     public sealed class GameplayDebugView : MonoBehaviour
     {
         [SerializeField] private PlayerMovement player;
@@ -25,7 +26,7 @@ namespace AshenTrial
         {
             if (player == null || debugText == null)
             {
-                Debug.LogError("GameplayDebugView: Player와 TMP Debug Text를 연결하세요.", this);
+                Debug.LogError("GameplayDebugView: Player와 TMP 디버그 텍스트를 연결하세요.", this);
                 enabled = false;
                 return;
             }
@@ -58,32 +59,32 @@ namespace AshenTrial
         {
             Vector3 position = player.transform.position;
             debugText.SetText(
-                "FPS: {0:0}\nPlayer Position: ({1:2}, {2:2}, {3:2})\nMove Speed: {4:2}",
+                "FPS: {0:0}\n플레이어 위치: ({1:2}, {2:2}, {3:2})\n이동 속도: {4:2}",
                 fps, position.x, position.y, position.z, player.MoveSpeed);
             if (health != null && dodge != null)
                 debugText.text += $"\nHP: {health.CurrentHp:0} / {health.MaxHp:0}" +
-                    $"\nDodge: {(dodge.IsDodging ? "Dodging" : dodge.CooldownRemaining > 0f ? $"Cooldown {dodge.CooldownRemaining:0.0}" : "Ready")}" +
-                    $"\nDead: {health.IsDead}";
+                    $"\n회피: {(dodge.IsDodging ? "회피 중" : dodge.CooldownRemaining > 0f ? $"쿨다운 {dodge.CooldownRemaining:0.0}" : "준비 완료")}" +
+                    $"\n사망: {health.IsDead}";
             if (gameFlow != null)
             {
                 Health currentBoss = gameFlow.CurrentBossHealth;
                 int index = gameFlow.CurrentBossIndex;
-                debugText.text += $"\nRun Boss: {index + 1} / 3";
+                debugText.text += $"\n진행 보스: {index + 1} / 3";
                 if (currentBoss != null)
-                    debugText.text += $"\nBoss HP: {currentBoss.CurrentHp:0} / {currentBoss.MaxHp:0}";
+                    debugText.text += $"\n보스 체력: {currentBoss.CurrentHp:0} / {currentBoss.MaxHp:0}";
                 int phase = index == 0 && boss != null ? (int)boss.CurrentFightPhase :
                     index == 1 && boss02 != null ? (boss02.PhaseTwo ? 2 : 1) :
                     index == 2 && boss03 != null ? (boss03.PhaseTwo ? 2 : 1) : 1;
-                debugText.text += $"\nBoss Phase: {phase}";
-                debugText.text += $"\nFlow: {gameFlow.State}";
+                debugText.text += $"\n보스 페이즈: {phase}";
+                debugText.text += $"\n진행 상태: {gameFlow.State}";
             }
             if (playerCombat != null)
-                debugText.text += $"\nDamage: {playerCombat.AttackDamage:0.##} / Final: {playerCombat.FinisherDamage:0.##}" +
-                    $"\nAttack Speed: {playerCombat.AttackSpeedMultiplier:0.##}x";
+                debugText.text += $"\n피해량: {playerCombat.AttackDamage:0.##} / 마무리 피해량: {playerCombat.FinisherDamage:0.##}" +
+                    $"\n공격 속도: {playerCombat.AttackSpeedMultiplier:0.##}x";
             if (dodge != null)
-                debugText.text += $"\nDodge Cooldown: {dodge.CooldownDuration:0.##}s";
+                debugText.text += $"\n회피 쿨다운: {dodge.CooldownDuration:0.##}초";
             if (upgrades != null && upgrades.SelectedUpgrade != null)
-                debugText.text += $"\nLast Upgrade: {upgrades.SelectedUpgrade.DisplayName}";
+                debugText.text += $"\n마지막 업그레이드: {upgrades.SelectedUpgrade.DisplayName}";
         }
     }
 }

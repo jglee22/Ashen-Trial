@@ -3,6 +3,7 @@ using UnityEngine;
 namespace AshenTrial
 {
     [DisallowMultipleComponent]
+    // 지정한 보스 돌진에만 반응하는 제한된 파괴 환경 오브젝트를 관리한다.
     public sealed class DestructiblePillar : MonoBehaviour
     {
         private enum ChunkGroup { Base, Lower, Middle, Upper, Capital, Debris }
@@ -14,10 +15,10 @@ namespace AshenTrial
         [SerializeField] private ParticleSystem dust;
         [SerializeField] private GameAudio gameAudio;
         [SerializeField] private PlayerFollowCamera followCamera;
-        [Header("Shake")]
+        [Header("카메라 흔들림")]
         [SerializeField, Min(0f)] private float shakeStrength = 0.2f;
         [SerializeField, Min(0f)] private float shakeDuration = 0.22f;
-        [Header("Break Speeds")]
+        [Header("파괴 속도")]
         [SerializeField, Min(0f)] private float lowerSpeed = 2.2f;
         [SerializeField, Min(0f)] private float middleSpeed = 3.4f;
         [SerializeField, Min(0f)] private float upperSpeed = 4.4f;
@@ -29,17 +30,17 @@ namespace AshenTrial
         [SerializeField, Min(0f)] private float capitalLift = 1.35f;
         [SerializeField, Min(0f)] private float debrisLift = 1.1f;
         [SerializeField, Range(0f, 0.3f)] private float directionJitter = 0.08f;
-        [Header("Torque")]
+        [Header("회전력")]
         [SerializeField, Min(0f)] private float lowerTorque = 1.1f;
         [SerializeField, Min(0f)] private float middleTorque = 1.6f;
         [SerializeField, Min(0f)] private float upperTorque = 2.0f;
         [SerializeField, Min(0f)] private float capitalTorque = 2.2f;
         [SerializeField, Min(0f)] private float debrisTorque = 3.0f;
-        [Header("Limits")]
+        [Header("제한")]
         [SerializeField, Min(0.01f)] private float maxHorizontalSpeed = 7.5f;
         [SerializeField, Min(0.1f)] private float settleDelay = 3.2f;
         [SerializeField, Min(0.1f)] private float debrisHideDelay = 5.5f;
-        [Header("Chunk Names")]
+        [Header("파편 이름")]
         [SerializeField] private string baseName = "Chunk_Base";
         [SerializeField] private string lowerPrefix = "Chunk_Lower";
         [SerializeField] private string middlePrefix = "Chunk_Middle";
@@ -69,7 +70,7 @@ namespace AshenTrial
         {
             if (intactRoot == null || intactCollider == null || fracturedRoot == null)
             {
-                Debug.LogError("DestructiblePillar: Intact root, Intact collider and Fractured root are required.", this);
+                Debug.LogError("DestructiblePillar: 온전한 루트, 온전한 Collider, 파괴된 루트가 필요합니다.", this);
                 enabled = false;
                 return;
             }
@@ -185,7 +186,7 @@ namespace AshenTrial
 
         private void IgnoreCharacterControllers()
         {
-            CharacterController[] characters = FindObjectsByType<CharacterController>(FindObjectsSortMode.None);
+            CharacterController[] characters = FindObjectsByType<CharacterController>();
             for (int i = 0; i < bodies.Length; i++)
             {
                 if (bodies[i] == null || !bodies[i].TryGetComponent(out Collider chunkCollider)) continue;

@@ -3,6 +3,7 @@ using UnityEngine;
 namespace AshenTrial
 {
     [DisallowMultipleComponent]
+    // UI와 전투 효과음을 전용 AudioSource로 분리해 재생한다.
     public sealed class GameAudio : MonoBehaviour
     {
         [SerializeField] private AudioSource bgmSource;

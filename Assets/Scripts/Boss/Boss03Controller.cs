@@ -4,6 +4,7 @@ namespace AshenTrial
 {
     [DisallowMultipleComponent]
     [RequireComponent(typeof(CharacterController), typeof(Health))]
+    // 기동형 보스의 돌진, 방사 탄막, 연속 지면 폭발 상태를 제어한다.
     public sealed class Boss03Controller : MonoBehaviour
     {
         public enum BossState { Decision, Approach, Windup, Dash, BurstInterval, Recovery, Dead }
@@ -50,12 +51,16 @@ namespace AshenTrial
             if (config == null || health == null || target == null || targetHealth == null || targetBody == null ||
                 dashHitbox == null || projectilePool == null || projectileSpawn == null || telegraph == null)
             {
-                Debug.LogError("Boss03Controller: Config, Health, player, hitbox, pool, spawn and telegraph references are required.", this);
+                Debug.LogError("Boss03Controller: Config, Health, 플레이어, Hitbox, Pool, Spawn, Telegraph 참조가 필요합니다.", this);
+                enabled = false;
+                return;
+            }
+            if (!projectilePool.TryGetProjectileWidth(out projectileWidth))
+            {
                 enabled = false;
                 return;
             }
             health.Initialize(config.maxHealth);
-            projectileWidth = projectilePool.ProjectileWidth;
             BossLocomotion.IgnoreTargetChildSolidColliders(body, target);
             CancelPattern();
         }
@@ -91,6 +96,7 @@ namespace AshenTrial
 
         private void Update()
         {
+            if (Time.timeScale == 0f) return;
             if (health.IsDead)
             {
                 if (state != BossState.Dead) OnDeath();

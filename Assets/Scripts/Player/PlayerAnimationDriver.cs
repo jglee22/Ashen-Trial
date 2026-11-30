@@ -54,7 +54,7 @@ namespace AshenTrial
                 System.Array.Exists(attackClips, c => c == null) ||
                 System.Array.Exists(rollClips, c => c == null) || animator.runtimeAnimatorController == null)
             {
-                Debug.LogError("PlayerAnimationDriver: Animator, gameplay and animation references are required.", this);
+                Debug.LogError("PlayerAnimationDriver: Animator, 게임플레이, 애니메이션 참조가 필요합니다.", this);
                 enabled = false;
                 return;
             }
@@ -79,7 +79,7 @@ namespace AshenTrial
             if (health.IsDead || damage <= 0f) return;
             rollUntil = 0f;
             hitUntil = Time.time + hitClip.length;
-            // The reaction can be interrupted by a newly accepted action; it never locks gameplay.
+            // 피격 연출은 새 행동이 승인되면 중단될 수 있으며 게임플레이를 잠그지 않는다.
             currentState = 0;
         }
 
@@ -146,7 +146,7 @@ namespace AshenTrial
                 combat.Phase == PlayerCombat.AttackPhase.Active ? recovery : 1f;
             float duration = combat.Phase == PlayerCombat.AttackPhase.Windup ? windupDuration :
                 combat.Phase == PlayerCombat.AttackPhase.Active ? activeDuration : recoveryDuration;
-            // Match the contact pose to the gameplay phase, including FURY and hit stop.
+            // FURY와 Hit Stop을 포함한 게임플레이 구간에 타격 자세가 맞도록 재생 속도를 조정한다.
             if (currentState != state || animationAttackPhase != combat.Phase)
                 animator.Play(state, 0, from);
             currentState = state;

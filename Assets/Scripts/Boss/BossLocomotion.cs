@@ -2,6 +2,7 @@ using UnityEngine;
 
 namespace AshenTrial
 {
+    // 보스 Controller가 공유하는 중력, 아레나 경계, 충돌 제외 처리를 제공한다.
     internal static class BossLocomotion
     {
         private const float GroundedVerticalSpeed = -2f;

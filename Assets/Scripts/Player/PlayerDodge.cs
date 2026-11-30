@@ -20,6 +20,13 @@ namespace AshenTrial
         private float remaining;
         private float speed;
         private float readyAt;
+        private bool paused;
+        private int resumeFrame = -1;
+        public void SetPaused(bool value)
+        {
+            paused = value;
+            if (!value) resumeFrame = Time.frameCount;
+        }
 
         public bool IsDodging => isDodging;
         public Vector3 CurrentDodgeDirection => direction;
@@ -34,7 +41,7 @@ namespace AshenTrial
             if (config == null || movement == null || combat == null || health == null ||
                 dodgeActionReference == null || dodgeActionReference.action == null)
             {
-                Debug.LogError("PlayerDodge: Missing references.", this);
+                Debug.LogError("PlayerDodge: 필요한 참조가 누락되었습니다.", this);
                 enabled = false;
                 return;
             }
@@ -53,7 +60,7 @@ namespace AshenTrial
 
         private void Update()
         {
-            if (dodgeAction == null || !dodgeAction.WasPressedThisFrame() || !CanDodge) return;
+            if (paused || Time.frameCount == resumeFrame || dodgeAction == null || !dodgeAction.WasPressedThisFrame() || !CanDodge) return;
             Vector2 input = movement.MoveInput;
             direction = input.sqrMagnitude > 0.0001f ?
                 new Vector3(input.x, 0f, input.y).normalized :
@@ -64,7 +71,7 @@ namespace AshenTrial
             gameAudio?.PlayDodge();
         }
 
-        // Movement is the only CharacterController.Move caller.
+        // CharacterController.Move 호출은 이동 컴포넌트 한 곳에서만 수행한다.
         public Vector3 ConsumeDisplacement(float deltaTime)
         {
             if (!isDodging) return Vector3.zero;

@@ -3,7 +3,8 @@ using UnityEngine.Localization.Settings;
 
 namespace AshenTrial
 {
-    [CreateAssetMenu(fileName = "Upgrade", menuName = "Ashen Trial/Upgrade")]
+    [CreateAssetMenu(fileName = "Upgrade", menuName = "Ashen Trial/업그레이드")]
+    // 업그레이드 종류, 수치, 로컬라이즈된 표시 문구를 정의한다.
     public sealed class UpgradeDefinition : ScriptableObject
     {
         public enum UpgradeType { AttackDamage, MoveSpeed, MaxHealth, AttackSpeed, DodgeCooldown, ComboFinisher, Desperation }
@@ -12,7 +13,7 @@ namespace AshenTrial
         [SerializeField] private string displayName;
         [SerializeField, TextArea] private string description;
         [SerializeField] private UpgradeType type;
-        [SerializeField, Min(0f), Tooltip("Fractional increase for damage/speed; fractional reduction for dodge cooldown; flat points for max HP.")]
+        [SerializeField, Min(0f), Tooltip("공격력과 속도는 비율 증가, 회피 쿨다운은 비율 감소, 최대 체력은 고정 수치 증가입니다.")]
         private float value;
 
         public string Id => id;

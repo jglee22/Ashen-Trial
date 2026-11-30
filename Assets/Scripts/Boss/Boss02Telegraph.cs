@@ -15,7 +15,7 @@ namespace AshenTrial
         {
             if (circle == null || lines == null || lines.Length != 5 || System.Array.Exists(lines, line => line == null))
             {
-                Debug.LogError("Boss02Telegraph: Circle and five line references are required.", this);
+                Debug.LogError("Boss02Telegraph: 원과 다섯 개 선의 참조가 필요합니다.", this);
                 enabled = false;
                 return;
             }
@@ -40,7 +40,7 @@ namespace AshenTrial
         public void ShowCircle(Vector3 position, float radius)
         {
             foreach (Transform line in lines) line.gameObject.SetActive(false);
-            // The boss can turn during windup; keep this child at the locked world position.
+            // Windup 중 보스가 회전할 수 있으므로 이 자식 오브젝트는 고정된 월드 좌표를 유지한다.
             circle.position = position + Vector3.up * surfaceOffset;
             circle.rotation = Quaternion.identity;
             circle.localScale = new Vector3(radius * 2f, 0.01f, radius * 2f);

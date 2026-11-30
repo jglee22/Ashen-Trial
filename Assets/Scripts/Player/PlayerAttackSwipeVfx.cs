@@ -4,6 +4,7 @@ namespace AshenTrial
 {
     [DefaultExecutionOrder(150)]
     [DisallowMultipleComponent]
+    // 현재 공격 애니메이션의 정규화 시간 구간에만 손·발 Trail을 표시한다.
     public sealed class PlayerAttackSwipeVfx : MonoBehaviour
     {
         [System.Serializable]
@@ -55,7 +56,7 @@ namespace AshenTrial
             if (combat == null || dodge == null || health == null || animator == null ||
                 rightHandTrail == null || leftHandTrail == null || rightFootTrail == null)
             {
-                Debug.LogError("PlayerAttackSwipeVfx: Combat, dodge, health, animator and three trails are required.", this);
+                Debug.LogError("PlayerAttackSwipeVfx: Combat, 회피, 체력, Animator, 세 개의 Trail 참조가 필요합니다.", this);
                 enabled = false;
                 return;
             }

@@ -5,6 +5,7 @@ using UnityEngine;
 namespace AshenTrial
 {
     [RequireComponent(typeof(TextMeshPro))]
+    // 피해 수치를 월드 공간에서 표시하고 지정한 시간 후 제거한다.
     public sealed class DamageNumber : MonoBehaviour
     {
         private TMP_Text label;
