@@ -13,6 +13,10 @@ namespace AshenTrial
 
         public bool IsVisible => meleeArea.gameObject.activeSelf ||
             chargeLine.gameObject.activeSelf || circleArea.gameObject.activeSelf;
+        public Vector3 ChargeStart { get; private set; }
+        public Vector3 ChargeDirection { get; private set; }
+        public float ChargeWidth { get; private set; }
+        public float ChargeLength { get; private set; }
 
         private void Awake()
         {
@@ -35,18 +39,16 @@ namespace AshenTrial
                 new Vector3(Mathf.Abs(scale.x), Mathf.Abs(scale.y), Mathf.Abs(scale.z)));
             meleeArea.SetPositionAndRotation(center, attackBounds.transform.rotation);
             meleeArea.localScale = new Vector3(size.x, surfaceHeight, size.z);
-            // 돌진은 보스 루트가 ChargeDistance만큼 이동한다. 선 시작점은 현재 Hitbox 앞면에
-            // 두되, 끝점은 Hitbox 이후에 거리를 한 번 더 더하지 않고 루트의 실제 정지 지점에 맞춘다.
-            Vector3 chargeEnd = new Vector3(transform.position.x, center.y, transform.position.z) +
-                transform.forward * chargeDistance;
-            Vector3 chargeStart = center + transform.forward * (size.z * 0.5f);
-            float lineLength = Mathf.Max(0.001f, Vector3.Dot(chargeEnd - chargeStart, transform.forward));
-            chargeLine.SetPositionAndRotation(chargeStart + transform.forward * (lineLength * 0.5f),
+            ChargeStart = new Vector3(transform.position.x, center.y, transform.position.z);
+            ChargeDirection = transform.forward;
+            ChargeWidth = size.x;
+            ChargeLength = chargeDistance;
+            chargeLine.SetPositionAndRotation(ChargeStart + ChargeDirection * (ChargeLength * 0.5f),
                 transform.rotation);
-            chargeLine.localScale = new Vector3(size.x, surfaceHeight, lineLength);
+            chargeLine.localScale = new Vector3(ChargeWidth, surfaceHeight, ChargeLength);
             circleArea.position = new Vector3(transform.position.x, center.y, transform.position.z);
             circleArea.localScale = new Vector3(aoeRadius * 2f, surfaceHeight * 0.5f, aoeRadius * 2f);
-            meleeArea.gameObject.SetActive(pattern == BossController.Pattern.MeleeCombo || pattern == BossController.Pattern.Charge);
+            meleeArea.gameObject.SetActive(pattern == BossController.Pattern.MeleeCombo);
             chargeLine.gameObject.SetActive(pattern == BossController.Pattern.Charge);
             circleArea.gameObject.SetActive(pattern == BossController.Pattern.CircleAoE);
         }

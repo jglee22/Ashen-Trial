@@ -35,6 +35,10 @@ namespace AshenTrial
         private float chargeRemaining;
         private bool chargeTargetLocked;
         private bool chargeHitObstacle;
+        private bool chargeDealtDamage;
+        private Vector3 chargeStart;
+        private float chargeWidth;
+        private float chargeLength;
         private float chargeReadyAt;
         private float aoeReadyAt;
         private bool patternPhaseTwo;
@@ -72,6 +76,7 @@ namespace AshenTrial
 
         private void OnEnable()
         {
+            if (targetHealth != null) targetHealth.DamageAppliedBy += OnTargetDamageApplied;
             if (health != null)
             {
                 health.Died += OnDeath;
@@ -81,6 +86,7 @@ namespace AshenTrial
 
         private void OnDisable()
         {
+            if (targetHealth != null) targetHealth.DamageAppliedBy -= OnTargetDamageApplied;
             if (health != null)
             {
                 health.Died -= OnDeath;
@@ -107,6 +113,12 @@ namespace AshenTrial
                 return;
             }
             if (!controller.enabled) return;
+
+            if (currentPattern == Pattern.Charge && phase == AttackPhase.Active && chargeDealtDamage)
+            {
+                EnterRecovery();
+                return;
+            }
 
             Vector3 toTarget = target.position - transform.position;
             toTarget.y = 0f;
@@ -157,7 +169,8 @@ namespace AshenTrial
                 Vector3 actualMovement = transform.position - previousPosition;
                 actualMovement.y = 0f;
                 hitbox.SweepMovement(actualMovement);
-                if (chargeRemaining <= 0f || chargeHitObstacle)
+                if (!isActiveAndEnabled || !controller.enabled) return;
+                if (chargeRemaining <= 0f || chargeHitObstacle || chargeDealtDamage)
                     EnterRecovery();
             }
         }
@@ -270,11 +283,13 @@ namespace AshenTrial
                 {
                     LockChargePath();
                     chargeTargetLocked = true;
+                    telegraph.Hide();
                 }
                 hitbox.BeginSwing(config.ChargeDamage, transform);
+                hitbox.SetDamageFilter(IsInsideChargeArea);
                 gameAudio?.PlayBossCharge();
-                hitbox.SetActive(true);
                 phase = AttackPhase.Active;
+                hitbox.SetActive(true);
             }
             else if (currentPattern == Pattern.CircleAoE)
             {
@@ -290,6 +305,7 @@ namespace AshenTrial
         {
             telegraph.Hide();
             hitbox.SetActive(false);
+            hitbox.SetDamageFilter(null);
             phase = AttackPhase.None;
             state = BossState.Recovery;
             if (currentPattern == Pattern.Charge)
@@ -332,8 +348,28 @@ namespace AshenTrial
                 else chargeDirection.Normalize();
             }
 
-            chargeRemaining = config.ChargeDistance;
             transform.rotation = Quaternion.LookRotation(chargeDirection, Vector3.up);
+            telegraph.Show(Pattern.Charge, config.ChargeDistance, CurrentAoERadius);
+            chargeStart = telegraph.ChargeStart;
+            chargeDirection = telegraph.ChargeDirection;
+            chargeWidth = telegraph.ChargeWidth;
+            chargeLength = telegraph.ChargeLength;
+            chargeRemaining = chargeLength;
+            chargeDealtDamage = false;
+        }
+
+        private bool IsInsideChargeArea(Collider other)
+        {
+            Vector3 offset = other.bounds.center - chargeStart;
+            float forward = Vector3.Dot(offset, chargeDirection);
+            float sideways = Vector3.Dot(offset, Vector3.Cross(Vector3.up, chargeDirection));
+            return forward >= 0f && forward <= chargeLength && Mathf.Abs(sideways) <= chargeWidth * 0.5f;
+        }
+
+        private void OnTargetDamageApplied(float amount, Transform attacker)
+        {
+            if (attacker == transform && currentPattern == Pattern.Charge && phase == AttackPhase.Active)
+                chargeDealtDamage = true;
         }
 
         private void RotateTowards(Vector3 direction)
@@ -346,7 +382,11 @@ namespace AshenTrial
         private void StopAttack()
         {
             if (telegraph != null) telegraph.Hide();
-            if (hitbox != null) hitbox.SetActive(false);
+            if (hitbox != null)
+            {
+                hitbox.SetActive(false);
+                hitbox.SetDamageFilter(null);
+            }
             phase = AttackPhase.None;
             currentPattern = Pattern.None;
             remainingTime = 0f;
@@ -354,6 +394,7 @@ namespace AshenTrial
             chargeRemaining = 0f;
             chargeDirection = Vector3.zero;
             chargeTargetLocked = false;
+            chargeDealtDamage = false;
         }
 
         private void OnDeath()

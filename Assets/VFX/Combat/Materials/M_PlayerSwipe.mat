@@ -83,10 +83,10 @@ Material:
     - _Surface: 1
     - _ZWrite: 0
     m_Colors:
-    - _BaseColor: {r: 0.78, g: 0.9, b: 1, a: 0.95}
+    - _BaseColor: {r: 0.66, g: 0.88, b: 1, a: 1}
     - _BaseColorAddSubDiff: {r: 0, g: 0, b: 0, a: 0}
     - _CameraFadeParams: {r: 0, g: Infinity, b: 0, a: 0}
-    - _Color: {r: 0.78, g: 0.9, b: 1, a: 0.95}
+    - _Color: {r: 0.66, g: 0.88, b: 1, a: 1}
     - _EmissionColor: {r: 0.08, g: 0.14, b: 0.22, a: 1}
     - _SoftParticleFadeParams: {r: 0, g: 0, b: 0, a: 0}
   m_BuildTextureStacks: []

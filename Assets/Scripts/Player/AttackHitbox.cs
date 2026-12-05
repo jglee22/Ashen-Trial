@@ -13,6 +13,7 @@ namespace AshenTrial
         private BoxCollider hitCollider;
         private Transform owner;
         private Transform presentationHand;
+        private System.Predicate<Collider> damageFilter;
         private float damage;
         public bool IsActive { get; private set; }
 
@@ -25,11 +26,14 @@ namespace AshenTrial
         public void BeginSwing(float amount, Transform attacker, Transform impactHand = null)
         {
             SetActive(false);
+            damageFilter = null;
             hitTargets.Clear();
             damage = amount;
             owner = attacker;
             presentationHand = impactHand;
         }
+
+        public void SetDamageFilter(System.Predicate<Collider> filter) => damageFilter = filter;
 
         public void SetActive(bool active)
         {
@@ -72,6 +76,7 @@ namespace AshenTrial
                 health.transform.IsChildOf(owner)) return;
             // 자식 공격 Trigger나 시각 마커가 캐릭터의 피격 범위를 넓히지 않도록 제외한다.
             if (health.TryGetComponent<CharacterController>(out var body) && other != body) return;
+            if (damageFilter != null && !damageFilter(other)) return;
             if (!hitTargets.Add(health)) return;
             Vector3 hitPoint = presentationHand != null
                 ? presentationHand.position

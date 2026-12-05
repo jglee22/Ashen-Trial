@@ -2823,9 +2823,9 @@ MonoBehaviour:
     m_SelectOnRight: {fileID: 0}
   m_Transition: 1
   m_Colors:
-    m_NormalColor: {r: 0.22, g: 0.18, b: 0.14, a: 1}
+    m_NormalColor: {r: 0.24, g: 0.19, b: 0.14, a: 1}
     m_HighlightedColor: {r: 0.42, g: 0.34, b: 0.24, a: 1}
-    m_PressedColor: {r: 0.14, g: 0.11, b: 0.09, a: 1}
+    m_PressedColor: {r: 0.16, g: 0.12, b: 0.09, a: 1}
     m_SelectedColor: {r: 0.42, g: 0.34, b: 0.24, a: 1}
     m_DisabledColor: {r: 0.18, g: 0.16, b: 0.14, a: 0.5}
     m_ColorMultiplier: 1
