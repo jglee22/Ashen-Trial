@@ -16,4 +16,5 @@ MonoBehaviour:
   displayName: POWER
   description: Attack Damage +20%
   type: 0
+  icon: {fileID: 21300000, guid: 6c32f4d1d76c13b42be1061875ac5d77, type: 3}
   value: 0.2

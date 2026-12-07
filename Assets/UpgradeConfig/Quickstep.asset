@@ -16,4 +16,5 @@ MonoBehaviour:
   displayName: QUICKSTEP
   description: Dodge Cooldown -20%
   type: 4
+  icon: {fileID: 21300000, guid: 67d10bcf4859fbb4491777bd06109b29, type: 3}
   value: 0.2

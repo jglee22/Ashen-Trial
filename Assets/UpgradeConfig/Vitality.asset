@@ -16,4 +16,5 @@ MonoBehaviour:
   displayName: VITALITY
   description: Max HP +25
   type: 2
+  icon: {fileID: 21300000, guid: 563d541d123b1524d9b2df2de95b0c80, type: 3}
   value: 25

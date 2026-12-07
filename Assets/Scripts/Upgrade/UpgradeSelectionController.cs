@@ -24,6 +24,12 @@ namespace AshenTrial
         [SerializeField] private GameAudio gameAudio;
         [SerializeField] private TMP_Text[] previews;
         [SerializeField] private TMP_Text acquiredText;
+        [SerializeField] private Image[] cardAccents;
+        [SerializeField] private Image[] cardIcons;
+        [SerializeField] private Color attackAccent = new Color(0.85f, 0.43f, 0.30f);
+        [SerializeField] private Color healthAccent = new Color(0.46f, 0.75f, 0.52f);
+        [SerializeField] private Color dodgeAccent = new Color(0.42f, 0.67f, 0.86f);
+        [SerializeField] private Color defaultAccent = new Color(0.78f, 0.64f, 0.4f);
         [SerializeField, Min(0f)] private float cardEntranceDuration = 0.18f;
         [SerializeField, Min(0f)] private float cardEntranceInterval = 0.06f;
         [SerializeField, Min(0f)] private float selectionDuration = 0.2f;
@@ -82,7 +88,9 @@ namespace AshenTrial
             dodge = playerUpgrades.GetComponent<PlayerDodge>();
             health = playerUpgrades.GetComponent<Health>();
             if (combat == null || movement == null || dodge == null || health == null || acquiredText == null ||
-                previews == null || previews.Length != ChoiceCount || Array.Exists(previews, item => item == null))
+                previews == null || previews.Length != ChoiceCount || Array.Exists(previews, item => item == null) ||
+                cardAccents == null || cardAccents.Length != ChoiceCount || Array.Exists(cardAccents, item => item == null) ||
+                cardIcons == null || cardIcons.Length != ChoiceCount || Array.Exists(cardIcons, item => item == null))
             {
                 Debug.LogError("UpgradeSelectionController: 능력치 컴포넌트, 미리보기 및 획득 목록 참조가 필요합니다.", this);
                 enabled = false;
@@ -178,6 +186,16 @@ namespace AshenTrial
                 names[i].text = choices[i].DisplayName;
                 descriptions[i].text = choices[i].Description;
                 previews[i].text = GetPreview(choices[i]);
+                switch (choices[i].Type)
+                {
+                    case UpgradeDefinition.UpgradeType.AttackDamage: cardAccents[i].color = attackAccent; break;
+                    case UpgradeDefinition.UpgradeType.MaxHealth: cardAccents[i].color = healthAccent; break;
+                    case UpgradeDefinition.UpgradeType.DodgeCooldown: cardAccents[i].color = dodgeAccent; break;
+                    default: cardAccents[i].color = defaultAccent; break;
+                }
+                cardIcons[i].sprite = choices[i].Icon;
+                cardIcons[i].enabled = choices[i].Icon != null;
+                cardIcons[i].color = cardAccents[i].color;
             }
             var namesList = new List<string>();
             foreach (var item in selectedUpgrades) namesList.Add(item.DisplayName);

@@ -16,4 +16,5 @@ MonoBehaviour:
   displayName: DESPERATION
   description: Deal +30% damage at or below 50% HP
   type: 6
+  icon: {fileID: 21300000, guid: 786103707a20c6a4d866f3ab25ff227c, type: 3}
   value: 0.30

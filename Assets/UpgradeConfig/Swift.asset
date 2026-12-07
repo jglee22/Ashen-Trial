@@ -16,4 +16,5 @@ MonoBehaviour:
   displayName: SWIFT
   description: Move Speed +15%
   type: 1
+  icon: {fileID: 21300000, guid: 2b13b6199acc2cc4e856139e5f185cb3, type: 3}
   value: 0.15

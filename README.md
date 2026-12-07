@@ -113,3 +113,9 @@ Windows Release 빌드의 자동화 검증 중 종료 시 네이티브 크래시
 ## 에셋 및 구현 범위
 
 캐릭터, 애니메이션, 환경, 오디오의 일부는 서드파티 에셋입니다. 플레이어 전투 규칙, 보스 로직, 진행 흐름, 업그레이드, 기둥 상호작용 및 연출 연동은 프로젝트에서 구현했습니다.
+
+타이틀 배경 이미지는 AI로 생성한 이미지를 사용했습니다.
+
+타이틀 제목에는 Cinzel SemiBold를 사용합니다. 폰트 라이선스는 `Assets/Fonts/Cinzel/OFL.txt`의 SIL Open Font License 1.1입니다.
+
+강화 아이콘은 Lorc의 [Crossed Swords](https://game-icons.net/1x1/lorc/crossed-swords.html), [Wingfoot](https://game-icons.net/1x1/lorc/wingfoot.html), [Heart Bottle](https://game-icons.net/1x1/lorc/heart-bottle.html), [Quick Slash](https://game-icons.net/1x1/lorc/quick-slash.html), [Sprint](https://game-icons.net/1x1/lorc/sprint.html), [Blade Fall](https://game-icons.net/1x1/lorc/blade-fall.html), [Broken Heart](https://game-icons.net/1x1/lorc/broken-heart.html)를 [Game-icons.net](https://game-icons.net/)에서 제공하는 [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/)에 따라 사용했습니다. PNG 원본은 수정하지 않았으며 게임 UI에서 크기와 색상을 적용합니다.

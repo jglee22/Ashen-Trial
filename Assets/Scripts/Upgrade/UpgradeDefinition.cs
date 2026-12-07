@@ -13,6 +13,7 @@ namespace AshenTrial
         [SerializeField] private string displayName;
         [SerializeField, TextArea] private string description;
         [SerializeField] private UpgradeType type;
+        [SerializeField] private Sprite icon;
         [SerializeField, Min(0f), Tooltip("공격력과 속도는 비율 증가, 회피 쿨다운은 비율 감소, 최대 체력은 고정 수치 증가입니다.")]
         private float value;
 
@@ -20,6 +21,7 @@ namespace AshenTrial
         public string DisplayName => GetLocalized($"upgrade.{id}.name", displayName);
         public string Description => GetLocalized($"upgrade.{id}.description", description);
         public UpgradeType Type => type;
+        public Sprite Icon => icon;
         public float Value => value;
 
         private static string GetLocalized(string key, string fallback)

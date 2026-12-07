@@ -16,4 +16,5 @@ MonoBehaviour:
   displayName: FINISHER
   description: Final combo hit deals +50% damage
   type: 5
+  icon: {fileID: 21300000, guid: 33de3dd2aafb666428a64b42607f044b, type: 3}
   value: 0.5

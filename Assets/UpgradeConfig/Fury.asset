@@ -16,4 +16,5 @@ MonoBehaviour:
   displayName: FURY
   description: Attack Speed +20%
   type: 3
+  icon: {fileID: 21300000, guid: 02ede1f81cb624340ba6ec0f07a7511d, type: 3}
   value: 0.2
